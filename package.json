@@ -9,7 +9,7 @@
   "scripts": {
     "dev": "next dev",
     "build": "next build",
-    "start": "next start",
+    "start": "node db/migrate.mjs && next start",
     "db:start": "docker compose up -d --wait db && node db/migrate.mjs",
     "db:stop": "docker compose down",
     "db:reset": "docker compose down -v && docker compose up -d --wait db && node db/migrate.mjs",
