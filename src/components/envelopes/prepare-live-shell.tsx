@@ -43,6 +43,7 @@ import {
   shouldDeleteSelectedFieldOnKeydown,
 } from "@/lib/prepare-shortcuts";
 import { toWellFormedText } from "@/lib/whole-characters";
+import { placeNoButton } from "@/lib/yes-no-question";
 import {
   type FieldPlacement,
   type ReplaceFieldsResponse,
@@ -2036,14 +2037,10 @@ function placeField(
   setArmedTool(null);
 }
 
-// How far right of "Yes" the "No" button goes, as a share of the page width:
-// about an inch on a Letter or A4 page, room for a word between them.
-const yesNoGap = 0.16;
-
 /**
  * A Yes/No question: two radio buttons in one group, "Yes" where the sender
- * clicked and "No" beside it, or below it when there is no room to the
- * right. It is required, so the signer must pick exactly one.
+ * clicked and "No" beside it (or below or above it near the page's edge).
+ * It is required, so the signer must pick exactly one.
  */
 function buildYesNoQuestion(
   yes: PrepareField,
@@ -2051,22 +2048,17 @@ function buildYesNoQuestion(
 ): PrepareField[] {
   fieldCounterRef.current += 1;
 
-  const fitsBeside = yes.x + yesNoGap + yes.width <= 1;
-
   return [
     { ...yes, label: "Yes", required: true },
     {
       ...yes,
+      ...placeNoButton(yes),
       id:
         typeof window !== "undefined" && "crypto" in window
           ? window.crypto.randomUUID()
           : `field-${fieldCounterRef.current}`,
       label: "No",
       required: true,
-      x: fitsBeside ? yes.x + yesNoGap : yes.x,
-      y: fitsBeside
-        ? yes.y
-        : Math.min(1 - yes.height, yes.y + yes.height * 1.6),
     },
   ];
 }
